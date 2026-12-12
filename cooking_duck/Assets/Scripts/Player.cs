@@ -6,17 +6,15 @@ using System.Collections.Generic;
 public class Player : MonoBehaviour, IKitchenObjectParrent
 {
 
-  public static Player Instance { get; private set; }
 
-  public event EventHandler OnPickedSomething;
-  public event EventHandler<OnSelectedCounterChangedEventArgs> OnSelectedCounterChanged;
+  public static event EventHandler OnPickedSomething;
+  public static event EventHandler<OnSelectedCounterChangedEventArgs> OnSelectedCounterChanged;
   public class OnSelectedCounterChangedEventArgs : EventArgs
   {
     public BaseCounter selectedCounter;
   }
   [SerializeField] private float moveSpeed = 7f;
   [SerializeField] private float rotateSpeed = 7f;
-  [SerializeField] private GameInput gameInput;
   [SerializeField] private LayerMask countersLayerMask;
   [SerializeField] private Transform kitchenObjectHoldPoint;
 
@@ -24,24 +22,37 @@ public class Player : MonoBehaviour, IKitchenObjectParrent
   private Vector3 lastInteractionDir;
   private BaseCounter selectedCounter;
   private KitchenObject kitchenObject;
+  private GameInput gameInput;
 
   private void Awake()
   {
-    if (Instance != null)
-    {
-      Debug.LogError("This is more than one Player instance");
-    }
-    Instance = this;
+    gameInput = GetComponent<GameInput>();
+    
 
     if (gameInput == null)
     {
-      gameInput = FindFirstObjectByType<GameInput>();
+      gameInput = GetComponent<GameInput>();
     }
   }
+
   private void Start()
   {
+    if (gameInput == null)
+    {
+      Debug.LogError("Player is missing a GameInput reference.", this);
+      return;
+    }
+
     gameInput.OnInteractAction += GameInput_OninteractAction;
     gameInput.OnInteractAlternateAction += GameInput_OninteractAlternateAction;
+  }
+
+  private void OnDestroy()
+  {
+    if (gameInput == null) return;
+
+    gameInput.OnInteractAction -= GameInput_OninteractAction;
+    gameInput.OnInteractAlternateAction -= GameInput_OninteractAlternateAction;
   }
 
   private void GameInput_OninteractAction(object sender, System.EventArgs e)

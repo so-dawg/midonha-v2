@@ -1,72 +1,76 @@
-using UnityEngine;
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
 public class GameInput : MonoBehaviour
 {
-  public static GameInput Instance { get; private set;}
+    public static event EventHandler OnAnyPauseGame;
 
-  public event EventHandler OnInteractAction;
-  public event EventHandler OnInteractAlternateAction;
+    public event EventHandler OnInteractAction;
+    public event EventHandler OnInteractAlternateAction;
+    public event EventHandler OnPauseGame;
 
-  private InputSystem_Actions inputSystem_Actions;
-  public event EventHandler OnPauseGame;
+    private PlayerInput playerInput;
+    private InputAction moveAction;
+    private InputAction interactAction;
+    private InputAction interactAlternateAction;
+    private InputAction pauseAction;
 
-  private void Awake()
-  {
-    Instance = this; 
-
-    inputSystem_Actions = new InputSystem_Actions();
-    inputSystem_Actions.Player.Enable();
-
-    inputSystem_Actions.Player.Interact.performed += Interact_performed;
-    inputSystem_Actions.Player.InteractAlternate.performed += InteractAlternate_performaned;
-    inputSystem_Actions.Player.Pause.performed += Pause_performed;
-  }
-
-  private void OnDestory()
-  {
-    inputSystem_Actions.Player.Interact.performed -= Interact_performed;
-    inputSystem_Actions.Player.InteractAlternate.performed -= InteractAlternate_performaned;
-    inputSystem_Actions.Player.Pause.performed -= Pause_performed;
-
-    inputSystem_Actions.Dispose();
-  }
-  private void Interact_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
-  {
-
-    OnInteractAction?.Invoke(this, EventArgs.Empty);
-  }
-
-  private void InteractAlternate_performaned(UnityEngine.InputSystem.InputAction.CallbackContext obj)
-  {
-    OnInteractAlternateAction?.Invoke(this, EventArgs.Empty);
-  }
-
-  private void Pause_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj){
-        
-    OnPauseGame?.Invoke(this, EventArgs.Empty);
-  }
-
-  public Vector2 GetMovementVectorNormalized()
-  {
-
-    Vector2 inputVector = inputSystem_Actions.Player.Move.ReadValue<Vector2>();
-
-    inputVector = inputVector.normalized;
-
-    return inputVector;
-  }
-
-
-  private void OnDestroy()
-  {
-    if (inputSystem_Actions != null)
+    private void Awake()
     {
-      inputSystem_Actions.Player.Interact.performed -= Interact_performed;
-      inputSystem_Actions.Player.InteractAlternate.performed -= InteractAlternate_performaned;
+        playerInput = GetComponent<PlayerInput>();
 
-      inputSystem_Actions.Dispose();
+        if (playerInput == null || playerInput.actions == null)
+        {
+            Debug.LogError("GameInput requires a PlayerInput component with an actions asset.", this);
+            return;
+        }
+
+        moveAction = playerInput.actions.FindAction("Move", throwIfNotFound: true);
+        interactAction = playerInput.actions.FindAction("Interact", throwIfNotFound: true);
+        interactAlternateAction = playerInput.actions.FindAction("InteractAlternate", throwIfNotFound: true);
+        pauseAction = playerInput.actions.FindAction("Pause", throwIfNotFound: true);
     }
-  }
+
+    private void OnEnable()
+    {
+        if (interactAction != null) interactAction.performed += Interact_performed;
+        if (interactAlternateAction != null) interactAlternateAction.performed += InteractAlternate_performed;
+        if (pauseAction != null) pauseAction.performed += Pause_performed;
+    }
+
+    private void OnDisable()
+    {
+        if (interactAction != null) interactAction.performed -= Interact_performed;
+        if (interactAlternateAction != null) interactAlternateAction.performed -= InteractAlternate_performed;
+        if (pauseAction != null) pauseAction.performed -= Pause_performed;
+    }
+
+    private void Interact_performed(InputAction.CallbackContext obj)
+    {
+        OnInteractAction?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void InteractAlternate_performed(InputAction.CallbackContext obj)
+    {
+        OnInteractAlternateAction?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Pause_performed(InputAction.CallbackContext obj)
+    {
+        OnPauseGame?.Invoke(this, EventArgs.Empty);
+        OnAnyPauseGame?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Vector2 GetMovementVectorNormalized()
+    {
+        if (moveAction == null)
+        {
+            return Vector2.zero;
+        }
+
+        Vector2 inputVector = moveAction.ReadValue<Vector2>();
+        inputVector = inputVector.normalized;
+        return inputVector;
+    }
 }

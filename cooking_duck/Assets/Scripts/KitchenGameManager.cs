@@ -19,7 +19,12 @@ public class KitchenGameManager : MonoBehaviour
 
   private void Start()
   {
-    GameInput.Instance.OnPauseGame += GameInput_PauseGame;
+    GameInput.OnAnyPauseGame += GameInput_PauseGame;
+  }
+
+  private void OnDestroy()
+  {
+    GameInput.OnAnyPauseGame -= GameInput_PauseGame;
   }
 
   private void GameInput_PauseGame(object sender, EventArgs e)

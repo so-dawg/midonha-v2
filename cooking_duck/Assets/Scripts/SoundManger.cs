@@ -20,7 +20,7 @@ public class SoundManger : MonoBehaviour
     DeliveryManager.Instance.OnRecipeFailed += DeliveryManager_OnRecipeFailed;
     DeliveryManager.Instance.OnRecipeSuccess += DeliveryManager_OnRecipeSuccess;
     CuttingCounter.OnAnyCut += CuttingCounter_OnAnyCut;
-    Player.Instance.OnPickedSomething += Player_OnPickedSomething;
+    Player.OnPickedSomething += Player_OnPickedSomething;
     TrashCounter.OnAnyObjectTrashed += TrashCounter_OnAnyOjectTrashed;
   }
 
@@ -39,7 +39,8 @@ public class SoundManger : MonoBehaviour
 
   private void Player_OnPickedSomething(object sender, System.EventArgs e)
   {
-    PlaySound(audioClipRefsSO.objectPickup, Player.Instance.transform.position);
+    Player player = sender as Player;
+    PlaySound(audioClipRefsSO.objectPickup,  player.transform.position);
   }
 
   private void CuttingCounter_OnAnyCut(object sender, System.EventArgs e)
@@ -74,4 +75,8 @@ public class SoundManger : MonoBehaviour
   {
     PlaySound(audioClipRefsSO.footstep, position, volume);
   }
+  private void OnDestroy()
+  {
+    Player.OnPickedSomething -= Player_OnPickedSomething;
+  }  
 }
