@@ -8,6 +8,9 @@ public class SoundManger : MonoBehaviour
   public static SoundManger Instance { get; private set; }
 
   [SerializeField] private AudioClipRefsSO audioClipRefsSO;
+  [SerializeField, Range(0f, 1f)] private float masterVolume = .7f;
+  // 0 = plain 2D (full volume everywhere), 1 = fully 3D (fades with distance)
+  [SerializeField, Range(0f, 1f)] private float spatialBlend = 0f;
 
   private void Awake()
   {
@@ -22,6 +25,7 @@ public class SoundManger : MonoBehaviour
     CuttingCounter.OnAnyCut += CuttingCounter_OnAnyCut;
     Player.OnPickedSomething += Player_OnPickedSomething;
     TrashCounter.OnAnyObjectTrashed += TrashCounter_OnAnyOjectTrashed;
+    BaseCounter.OnAnyObjectPlaceHere += BaseCounter_OnAnyObjectPlacedHere;
   }
 
   private void TrashCounter_OnAnyOjectTrashed(object sender, System.EventArgs e)
@@ -68,7 +72,16 @@ public class SoundManger : MonoBehaviour
 
   private void PlaySound(AudioClip audioClip, Vector3 position, float volume = 1f)
   {
-    AudioSource.PlayClipAtPoint(audioClip, position, volume);
+    // PlayClipAtPoint is fully 3D, so distance from the camera makes sounds quiet.
+    // Use our own source with a configurable spatial blend instead.
+    GameObject go = new GameObject("OneShotSound");
+    go.transform.position = position;
+    AudioSource source = go.AddComponent<AudioSource>();
+    source.clip = audioClip;
+    source.volume = Mathf.Clamp01(volume * masterVolume);
+    source.spatialBlend = spatialBlend;
+    source.Play();
+    Destroy(go, audioClip.length + 0.1f);
   }
 
   public void PlayFootStepsSound(Vector3 position, float volume)
@@ -78,5 +91,13 @@ public class SoundManger : MonoBehaviour
   private void OnDestroy()
   {
     Player.OnPickedSomething -= Player_OnPickedSomething;
+    CuttingCounter.OnAnyCut -= CuttingCounter_OnAnyCut;
+    TrashCounter.OnAnyObjectTrashed -= TrashCounter_OnAnyOjectTrashed;
+    BaseCounter.OnAnyObjectPlaceHere -= BaseCounter_OnAnyObjectPlacedHere;
+    if (DeliveryManager.Instance != null)
+    {
+      DeliveryManager.Instance.OnRecipeFailed -= DeliveryManager_OnRecipeFailed;
+      DeliveryManager.Instance.OnRecipeSuccess -= DeliveryManager_OnRecipeSuccess;
+    }
   }  
 }
