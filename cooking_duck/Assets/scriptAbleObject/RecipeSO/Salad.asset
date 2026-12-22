@@ -16,3 +16,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ed69d962c180b15cc9ffc9af76e659dc, type: 2}
   - {fileID: 11400000, guid: 3195f87b7c410a1e0b3042b473b2446e, type: 2}
   recipeName: MEGABurger
+  recipeDuration: 30

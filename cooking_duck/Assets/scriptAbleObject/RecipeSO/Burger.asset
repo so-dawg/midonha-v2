@@ -16,3 +16,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7ce7951afd248e6fda0ae739c31bafb7, type: 2}
   - {fileID: 11400000, guid: a7d05b96c57906762bae1f13505533fe, type: 2}
   recipeName: Burger
+  recipeDuration: 30
