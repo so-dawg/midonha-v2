@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3088297064704926556}
   - component: {fileID: 8769099657804977016}
+  - component: {fileID: 8769099657804977017}
   m_Layer: 0
   m_Name: Bread
   m_TagString: Untagged
@@ -46,6 +47,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::kitchenObject
   kitchenObjectSO: {fileID: 11400000, guid: a7d05b96c57906762bae1f13505533fe, type: 2}
+--- !u!114 &8769099657804977017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4979554544669583587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f200a001000040008000000000000001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BurgerStack
+  validIngredientSOList:
+  - {fileID: 11400000, guid: 7ce7951afd248e6fda0ae739c31bafb7, type: 2}
+  - {fileID: 11400000, guid: 6104e009ce713731e93676f94e610698, type: 2}
+  - {fileID: 11400000, guid: 356827e35840a43f38b21f20031ec16f, type: 2}
+  - {fileID: 11400000, guid: 3195f87b7c410a1e0b3042b473b2446e, type: 2}
+  - {fileID: 11400000, guid: ed69d962c180b15cc9ffc9af76e659dc, type: 2}
+  baseLayerHeight: 0.19
+  layerHeightStep: 0.085
+  topBunOffsetAboveLastLayer: 0.14
 --- !u!1001 &901552681691039523
 PrefabInstance:
   m_ObjectHideFlags: 0

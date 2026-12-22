@@ -45,6 +45,7 @@ public class Player : MonoBehaviour, IKitchenObjectParrent
 
     gameInput.OnInteractAction += GameInput_OninteractAction;
     gameInput.OnInteractAlternateAction += GameInput_OninteractAlternateAction;
+    gameInput.OnStackAction += GameInput_OnStackAction;
   }
 
   private void OnDestroy()
@@ -53,6 +54,7 @@ public class Player : MonoBehaviour, IKitchenObjectParrent
 
     gameInput.OnInteractAction -= GameInput_OninteractAction;
     gameInput.OnInteractAlternateAction -= GameInput_OninteractAlternateAction;
+    gameInput.OnStackAction -= GameInput_OnStackAction;
   }
 
   private void GameInput_OninteractAction(object sender, System.EventArgs e)
@@ -71,6 +73,15 @@ public class Player : MonoBehaviour, IKitchenObjectParrent
     if (selectedCounter != null)
     {
       selectedCounter.InteractAlternate(this);
+    }
+  }
+
+  private void GameInput_OnStackAction(object sender, System.EventArgs e)
+  {
+    if (!KitchenGameManager.Instance.IsGamePlaying()) return;
+    if (selectedCounter != null)
+    {
+      selectedCounter.InteractStack(this);
     }
   }
 

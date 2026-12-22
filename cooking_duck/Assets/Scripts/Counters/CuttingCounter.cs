@@ -89,6 +89,18 @@ public class CuttingCounter : BaseCounter, IHasProgress
     }
   }
 
+  public override void InteractStack(Player player)
+  {
+    if (TryStackBetween(player, out bool counterObjectConsumed) && counterObjectConsumed)
+    {
+      cuttingProgress = 0;
+      OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
+      {
+        progressNormalized = 0f
+      });
+    }
+  }
+
   private bool HasRecipeWithInput(KitchenObjectSO inputKitchenObjectSO)
   {
     CuttingRecipeSO cuttingRecipeSO = GetCuttingRecipeSOWithInput(inputKitchenObjectSO);

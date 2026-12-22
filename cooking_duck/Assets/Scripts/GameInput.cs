@@ -8,12 +8,14 @@ public class GameInput : MonoBehaviour
 
     public event EventHandler OnInteractAction;
     public event EventHandler OnInteractAlternateAction;
+    public event EventHandler OnStackAction;
     public event EventHandler OnPauseGame;
 
     private PlayerInput playerInput;
     private InputAction moveAction;
     private InputAction interactAction;
     private InputAction interactAlternateAction;
+    private InputAction stackAction;
     private InputAction pauseAction;
 
     private void Awake()
@@ -29,6 +31,7 @@ public class GameInput : MonoBehaviour
         moveAction = playerInput.actions.FindAction("Move", throwIfNotFound: true);
         interactAction = playerInput.actions.FindAction("Interact", throwIfNotFound: true);
         interactAlternateAction = playerInput.actions.FindAction("InteractAlternate", throwIfNotFound: true);
+        stackAction = playerInput.actions.FindAction("Stack", throwIfNotFound: false);
         pauseAction = playerInput.actions.FindAction("Pause", throwIfNotFound: true);
     }
 
@@ -36,6 +39,7 @@ public class GameInput : MonoBehaviour
     {
         if (interactAction != null) interactAction.performed += Interact_performed;
         if (interactAlternateAction != null) interactAlternateAction.performed += InteractAlternate_performed;
+        if (stackAction != null) stackAction.performed += Stack_performed;
         if (pauseAction != null) pauseAction.performed += Pause_performed;
     }
 
@@ -43,6 +47,7 @@ public class GameInput : MonoBehaviour
     {
         if (interactAction != null) interactAction.performed -= Interact_performed;
         if (interactAlternateAction != null) interactAlternateAction.performed -= InteractAlternate_performed;
+        if (stackAction != null) stackAction.performed -= Stack_performed;
         if (pauseAction != null) pauseAction.performed -= Pause_performed;
     }
 
@@ -54,6 +59,11 @@ public class GameInput : MonoBehaviour
     private void InteractAlternate_performed(InputAction.CallbackContext obj)
     {
         OnInteractAlternateAction?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Stack_performed(InputAction.CallbackContext obj)
+    {
+        OnStackAction?.Invoke(this, EventArgs.Empty);
     }
 
     private void Pause_performed(InputAction.CallbackContext obj)

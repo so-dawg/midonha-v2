@@ -161,6 +161,22 @@ public class StoveCounter : BaseCounter, IHasProgress {
     }
   }
 
+  public override void InteractStack(Player player)
+  {
+    if (TryStackBetween(player, out bool counterObjectConsumed) && counterObjectConsumed)
+    {
+      state = State.Idle;
+      OnStateChanged?.Invoke(this, new OnStateChangedEventArgs
+      {
+        state = state
+      });
+      OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
+      {
+        progressNormalized = 0f
+      });
+    }
+  }
+
   private bool HasRecipeWithInput(KitchenObjectSO inputKitchenObjectSO)
   {
     FryingRecipeSO fryingRecipeSO = GetFryingRecipeSOWithInput(inputKitchenObjectSO);
