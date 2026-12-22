@@ -337,6 +337,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7ce7951afd248e6fda0ae739c31bafb7, type: 2}
   - {fileID: 11400000, guid: 6104e009ce713731e93676f94e610698, type: 2}
   - {fileID: 11400000, guid: a7d05b96c57906762bae1f13505533fe, type: 2}
+  - {fileID: 11400000, guid: f100d001000040008000000000000003, type: 2}
+  - {fileID: 11400000, guid: f100d001000040008000000000000004, type: 2}
 --- !u!1 &5084972765132160937
 GameObject:
   m_ObjectHideFlags: 0
@@ -477,6 +479,16 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 3611271270719445377, guid: 10e39c981f2de6441b54efde32ced8f0, type: 3}
   m_PrefabInstance: {fileID: 3126975246616016278}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1835480168390650911 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3611271270719445401, guid: 10e39c981f2de6441b54efde32ced8f0, type: 3}
+  m_PrefabInstance: {fileID: 3126975246616016278}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1835480168390650912 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3611271270719445411, guid: 10e39c981f2de6441b54efde32ced8f0, type: 3}
+  m_PrefabInstance: {fileID: 3126975246616016278}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1883519353921618951 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3550707552397226385, guid: 10e39c981f2de6441b54efde32ced8f0, type: 3}
@@ -538,6 +550,10 @@ MonoBehaviour:
     gameObject: {fileID: 1835480168390650903}
   - kitchenObjectSO: {fileID: 11400000, guid: 3195f87b7c410a1e0b3042b473b2446e, type: 2}
     gameObject: {fileID: 1883519355317053853}
+  - kitchenObjectSO: {fileID: 11400000, guid: f100d001000040008000000000000003, type: 2}
+    gameObject: {fileID: 1835480168390650911}
+  - kitchenObjectSO: {fileID: 11400000, guid: f100d001000040008000000000000004, type: 2}
+    gameObject: {fileID: 1835480168390650912}
 --- !u!1001 &4661135046504452932
 PrefabInstance:
   m_ObjectHideFlags: 0
