@@ -62,17 +62,20 @@ public class KitchenGameManager : MonoBehaviour
         break;
 
       case State.GamePlaying:
-        GamePlayingTimer -= Time.deltaTime;
-        if (GamePlayingTimer < 0f)
-        {
-          state = State.GameOver;
-          OnStateChanged?.Invoke(this, EventArgs.Empty);
-        }
+        // Round now ends when all limited recipes are finished (via EndGame).
         break;
 
       case State.GameOver:
         break;
     }
+  }
+
+  public void EndGame()
+  {
+    if (state == State.GameOver) return;
+
+    state = State.GameOver;
+    OnStateChanged?.Invoke(this, EventArgs.Empty);
   }
 
   public bool IsGamePlaying()

@@ -12,12 +12,22 @@ public class GameOverUI : MonoBehaviour
         Hide();
     }
 
+    private void OnDestroy()
+    {
+        if (KitchenGameManager.Instance != null)
+        {
+            KitchenGameManager.Instance.OnStateChanged -= KitchenGameManager_OnStateChanged;
+        }
+    }
+
     private void KitchenGameManager_OnStateChanged(object sender, EventArgs e)
     {
         if (KitchenGameManager.Instance.IsGameOver())
         {
             Show();
-            recipesDeliveredText.text = 0.ToString();
+            recipesDeliveredText.text = DeliveryManager.Instance != null
+                ? DeliveryManager.Instance.GetSuccessfulRecipesAmount().ToString()
+                : "0";
         } else
         {
             Hide();

@@ -4,7 +4,7 @@ public class PlayerSound : MonoBehaviour
 {
   private Player player;
   private float footStepTimer;
-  private float footStepTimerMax = .1f;
+  private float footStepTimerMax = .25f;
 
   private void Awake()
   {
@@ -20,7 +20,7 @@ public class PlayerSound : MonoBehaviour
       footStepTimer = footStepTimerMax;
       if (player.IsWalking())
       {
-        float volume = 1f;
+        float volume = .6f;
         SoundManger.Instance.PlayFootStepsSound(player.transform.position, volume);
       }
     }

@@ -20,6 +20,88 @@ public class BaseCounter : MonoBehaviour, IKitchenObjectParrent
     //Debug.Log("BaseCounter InteractAlternate");
   }
 
+  public virtual void InteractStack(Player player)
+  {
+  }
+
+  protected bool TryStackBetween(Player player, out bool counterObjectConsumed)
+  {
+    counterObjectConsumed = false;
+
+    if (!HasKitchenObject() || !player.HasKitchenObject())
+    {
+      return false;
+    }
+
+    KitchenObject counterKO = GetKitchenObject();
+    KitchenObject playerKO = player.GetKitchenObject();
+
+    // 1. Player holds Plate -> absorb counter's BurgerStack or single ingredient
+    if (playerKO.TryGetPlate(out PlateKitchenObject playerPlate))
+    {
+      if (counterKO.TryGetComponent(out BurgerStack counterBurger))
+      {
+        if (counterBurger.TryTransferToPlate(playerPlate))
+        {
+          counterKO.DestroySelf();
+          counterObjectConsumed = true;
+          return true;
+        }
+      }
+      else if (playerPlate.TryAddIngredient(counterKO.GetKitchenObjectSO()))
+      {
+        counterKO.DestroySelf();
+        counterObjectConsumed = true;
+        return true;
+      }
+      return false;
+    }
+
+    // 2. Counter holds Plate -> absorb player's BurgerStack or single ingredient
+    if (counterKO.TryGetPlate(out PlateKitchenObject counterPlate))
+    {
+      if (playerKO.TryGetComponent(out BurgerStack playerBurger))
+      {
+        if (playerBurger.TryTransferToPlate(counterPlate))
+        {
+          playerKO.DestroySelf();
+          return true;
+        }
+      }
+      else if (counterPlate.TryAddIngredient(playerKO.GetKitchenObjectSO()))
+      {
+        playerKO.DestroySelf();
+        return true;
+      }
+      return false;
+    }
+
+    // 3. Counter holds Bread/BurgerStack -> stack player's ingredient onto it
+    if (counterKO.TryGetComponent(out BurgerStack counterStack))
+    {
+      if (counterStack.TryAddIngredient(playerKO.GetKitchenObjectSO()))
+      {
+        playerKO.DestroySelf();
+        return true;
+      }
+      return false;
+    }
+
+    // 4. Player holds Bread/BurgerStack -> stack counter's ingredient onto it
+    if (playerKO.TryGetComponent(out BurgerStack playerStack))
+    {
+      if (playerStack.TryAddIngredient(counterKO.GetKitchenObjectSO()))
+      {
+        counterKO.DestroySelf();
+        counterObjectConsumed = true;
+        return true;
+      }
+      return false;
+    }
+
+    return false;
+  }
+
   public Transform GetKitchenObjectFollowTranform()
   {
     return counterTopPoint;

@@ -24,7 +24,14 @@ public class ClearCounter : BaseCounter
         if (player.GetKitchenObject().TryGetPlate(out PlateKitchenObject plateKitchenObject))
         {
           // Player is holding a Plate
-          if (plateKitchenObject.TryAddIngredient(GetKitchenObject().GetKitchenObjectSO()))
+          if (GetKitchenObject().TryGetComponent(out BurgerStack counterBurger))
+          {
+            if (counterBurger.TryTransferToPlate(plateKitchenObject))
+            {
+              GetKitchenObject().DestroySelf();
+            }
+          }
+          else if (plateKitchenObject.TryAddIngredient(GetKitchenObject().GetKitchenObjectSO()))
           {
             GetKitchenObject().DestroySelf();
           }
@@ -35,7 +42,14 @@ public class ClearCounter : BaseCounter
           if (GetKitchenObject().TryGetPlate(out plateKitchenObject))
           {
             // Counter is holding a Plate
-            if (plateKitchenObject.TryAddIngredient(player.GetKitchenObject().GetKitchenObjectSO()))
+            if (player.GetKitchenObject().TryGetComponent(out BurgerStack playerBurger))
+            {
+              if (playerBurger.TryTransferToPlate(plateKitchenObject))
+              {
+                player.GetKitchenObject().DestroySelf();
+              }
+            }
+            else if (plateKitchenObject.TryAddIngredient(player.GetKitchenObject().GetKitchenObjectSO()))
             {
               player.GetKitchenObject().DestroySelf();
             }
@@ -48,6 +62,11 @@ public class ClearCounter : BaseCounter
         GetKitchenObject().SetKitchenObjectParrent(player);
       }
     }
+  }
+
+  public override void InteractStack(Player player)
+  {
+    TryStackBetween(player, out _);
   }
 
 }

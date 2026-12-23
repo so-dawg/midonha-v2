@@ -15,7 +15,23 @@ public class DeliveryManagerUI : MonoBehaviour
     {
         DeliveryManager.Instance.OnRecipeSpawned += DeliveryManager_OnRecipeSpawned;
         DeliveryManager.Instance.OnRecipeCompleted += DeliveryManager_OnRecipeCompleted;
+        DeliveryManager.Instance.OnRecipeExpired += DeliveryManager_OnRecipeExpired;
 
+        UpdateVisual();
+    }
+
+    private void OnDestroy()
+    {
+        if (DeliveryManager.Instance != null)
+        {
+            DeliveryManager.Instance.OnRecipeSpawned -= DeliveryManager_OnRecipeSpawned;
+            DeliveryManager.Instance.OnRecipeCompleted -= DeliveryManager_OnRecipeCompleted;
+            DeliveryManager.Instance.OnRecipeExpired -= DeliveryManager_OnRecipeExpired;
+        }
+    }
+
+    private void DeliveryManager_OnRecipeExpired(object sender, System.EventArgs e)
+    {
         UpdateVisual();
     }
 
@@ -37,12 +53,11 @@ public class DeliveryManagerUI : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-       foreach (RecipeSO recipeSO in DeliveryManager.Instance.GetWaitingRecipeSOList())
+       foreach (DeliveryManager.WaitingRecipe waitingRecipe in DeliveryManager.Instance.GetWaitingRecipeList())
         {
             Transform recipeTransform = Instantiate(recipeTemplate, container);
             recipeTransform.gameObject.SetActive(true);
-            recipeTransform.Find("RecipeNameText");
-            recipeTransform.GetComponent<DeliveryManagerSingleUI>().SetRecipeSO(recipeSO);
+            recipeTransform.GetComponent<DeliveryManagerSingleUI>().SetWaitingRecipe(waitingRecipe);
         } 
     }
 }

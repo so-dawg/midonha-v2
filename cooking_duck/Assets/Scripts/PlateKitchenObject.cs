@@ -19,13 +19,22 @@ public class PlateKitchenObject : KitchenObject
     kitchenObjectSOList = new List<KitchenObjectSO>();
   }
 
-  public bool TryAddIngredient(KitchenObjectSO kitchenObjectSO)
+  public bool CanAddIngredient(KitchenObjectSO kitchenObjectSO)
   {
     if (validKitchenObjectSOList != null && validKitchenObjectSOList.Count > 0 && !validKitchenObjectSOList.Contains(kitchenObjectSO))
     {
       return false;
     }
     if (kitchenObjectSOList.Contains(kitchenObjectSO))
+    {
+      return false;
+    }
+    return true;
+  }
+
+  public bool TryAddIngredient(KitchenObjectSO kitchenObjectSO)
+  {
+    if (!CanAddIngredient(kitchenObjectSO))
     {
       return false;
     }

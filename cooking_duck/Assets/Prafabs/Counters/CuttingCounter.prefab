@@ -270,6 +270,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ca3f66816516a3facb343acb5c8ee758, type: 2}
   - {fileID: 11400000, guid: eb139e30e82ca3d38ab3b464437ee618, type: 2}
   - {fileID: 11400000, guid: 36bd96ae4a05480f08743c55e1fa3b40, type: 2}
+  - {fileID: 11400000, guid: f100e001000040008000000000000001, type: 2}
 --- !u!1001 &8127490878258837998
 PrefabInstance:
   m_ObjectHideFlags: 0
