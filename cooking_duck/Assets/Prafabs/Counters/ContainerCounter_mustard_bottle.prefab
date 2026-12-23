@@ -212,7 +212,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ContainerCounter
   counterTopPoint: {fileID: 5400585767790319997}
-  kitchenObjectSO: {fileID: 11400000, guid: 942b9b3f5cd5c22198fc1c4e4cc3616f, type: 2}
+  kitchenObjectSO: {fileID: 11400000, guid: b2a76098867a3fe40940c6c88486d549, type: 2}
 --- !u!4 &5400585767790319997 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8325661474429390715, guid: 87446eda5242dc68c972140e9067bb88, type: 3}
