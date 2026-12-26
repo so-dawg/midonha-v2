@@ -14,6 +14,8 @@ public class OptionsUI : MonoBehaviour
     [SerializeField] private Button backButton;
     [SerializeField] private AudioSource audioSource;
 
+    private float MusicVolume = .3f;
+
 
 
     private void Awake()
@@ -27,7 +29,7 @@ public class OptionsUI : MonoBehaviour
 
         musicButton.onClick.AddListener(() =>
         {
-            MusicManager.Instance.ChangeVolume(audioSource);
+            ChangeVolumeOfMusic();
             UpdateVisual();
         });
         backButton.onClick.AddListener(() =>
@@ -51,7 +53,7 @@ public class OptionsUI : MonoBehaviour
     private void UpdateVisual()
     {
         soundEffectsText.text = "Sound Effects: " + Mathf.Round(SoundManger.Instance.getVolume() * 10f);
-        musicText.text = "Music: " + Mathf.Round(MusicManager.Instance.getVolume() * 10f);
+        musicText.text = "Music: " + Mathf.Round(MusicVolume * 10f);
     }
 
     public void Show()
@@ -62,5 +64,15 @@ public class OptionsUI : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    private void ChangeVolumeOfMusic()
+    {
+        MusicVolume += .1f;
+        if (MusicVolume > 1f)
+        {
+            MusicVolume = 0f; // I can't get the muting to work
+        }
+        audioSource.volume = MusicVolume;
     }
 }
