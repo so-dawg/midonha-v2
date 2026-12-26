@@ -15,4 +15,4 @@ MonoBehaviour:
   kitchenObjectSOList:
   - {fileID: 11400000, guid: f100d001000040008000000000000003, type: 2}
   recipeName: French Fries
-  recipeDuration: 30
+  recipeDuration: 10

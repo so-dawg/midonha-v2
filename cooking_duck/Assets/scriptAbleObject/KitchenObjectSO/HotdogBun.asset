@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bec41e0929822d9d583317f48cca38e4, type: 3}
   m_Name: HotdogBun
   m_EditorClassIdentifier: Assembly-CSharp::kitchenObjectSO
-  prefab: {fileID: 4319191977196983715, guid: e92d303903f65d3478529477056b3464, type: 3}
+  prefab: {fileID: 1458443938260634828, guid: d3dd88b93dbd35e478c8c368c051d827, type: 3}
   sprite: {fileID: 21300000, guid: 854ba9781af962c45a7390d888f1cbcc, type: 3}
   objectName: HotdogBun

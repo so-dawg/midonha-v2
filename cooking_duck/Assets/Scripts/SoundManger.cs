@@ -105,7 +105,7 @@ public class SoundManger : MonoBehaviour
   public void ChangeVolume()
   {
     volume += .1f;
-    if (volume > 1f)
+    if (volume >= 1f)
     {
       volume = 0f;
     }
