@@ -17,4 +17,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a7d05b96c57906762bae1f13505533fe, type: 2}
   - {fileID: 11400000, guid: 356827e35840a43f38b21f20031ec16f, type: 2}
   recipeName: CheeseBurger
-  recipeDuration: 30
+  recipeDuration: 20
