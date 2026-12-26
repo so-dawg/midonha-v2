@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bec41e0929822d9d583317f48cca38e4, type: 3}
+  m_Name: PinkDonut
+  m_EditorClassIdentifier: Assembly-CSharp::KitchenObjectSO
+  prefab: {fileID: 1918353593555845787, guid: e125da9dae38ef544b7ba6715a12c1c2, type: 3}
+  sprite: {fileID: 21300000, guid: 8a785a3c4ed111449a4f61e1036d1ab8, type: 3}
+  objectName: PinkDonut
