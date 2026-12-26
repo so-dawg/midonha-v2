@@ -11,6 +11,7 @@ public class SoundManger : MonoBehaviour
   [SerializeField, Range(0f, 1f)] private float masterVolume = .7f;
   // 0 = plain 2D (full volume everywhere), 1 = fully 3D (fades with distance)
   [SerializeField, Range(0f, 1f)] private float spatialBlend = 0f;
+  private float volume = .9f;
 
   private void Awake()
   {
@@ -65,12 +66,12 @@ public class SoundManger : MonoBehaviour
     PlaySound(audioClipRefsSO.deliverSuccess, deliveryCounter.transform.position);
   }
 
-  private void PlaySound(AudioClip[] audioClipArray, Vector3 position, float volume = 1f)
+  private void PlaySound(AudioClip[] audioClipArray, Vector3 position, float volumeMultipier = 1f)
   {
-    PlaySound(audioClipArray[Random.Range(0, audioClipArray.Length)], position, volume);
+    PlaySound(audioClipArray[Random.Range(0, audioClipArray.Length)], position, volume * volumeMultipier);
   }
 
-  private void PlaySound(AudioClip audioClip, Vector3 position, float volume = 1f)
+  private void PlaySound(AudioClip audioClip, Vector3 position, float volume)
   {
     // PlayClipAtPoint is fully 3D, so distance from the camera makes sounds quiet.
     // Use our own source with a configurable spatial blend instead.
@@ -99,5 +100,19 @@ public class SoundManger : MonoBehaviour
       DeliveryManager.Instance.OnRecipeFailed -= DeliveryManager_OnRecipeFailed;
       DeliveryManager.Instance.OnRecipeSuccess -= DeliveryManager_OnRecipeSuccess;
     }
-  }  
+  }
+
+  public void ChangeVolume()
+  {
+    volume += .1f;
+    if (volume > 1f)
+    {
+      volume = 0f;
+    }
+  }
+
+  public float getVolume()
+  {
+    return volume;
+  }
 }
