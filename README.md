@@ -1,195 +1,162 @@
-# Cooking Duck – 3D Cooking Simulation Game
+# Cooking Duck
 
-A 3D arcade-style cooking simulation game built with **Unity** and **C#**, inspired by games like [Overcooked](https://en.wikipedia.org/wiki/Overcooked). This project demonstrates clean code architecture, decoupled game logic, and modern C# design patterns in Unity.
+A 3D arcade-style co-op cooking simulation game built with **Unity 6 (`6000.3.8f1`)** and **C#**, inspired by *Overcooked*. Players work together in a fast-paced kitchen to prepare ingredients, cook dishes, assemble orders onto plates, and deliver them before order timers expire.
 
 ---
 
-## 1. Technical Requirements & Architecture
+## Demo & Playable Build
 
-### Objective
+- **Gameplay Demo Video:** [Watch Demo Video](https://youtu.be/pRmJiNsqyKw)
+- **Playable Build (Download):** [GitHub Releases (Windows / Linux / macOS)](https://github.com/so-dawg/midonha-v2/releases)
 
-The primary goal is to build a fully functional, modular 3D game while adhering to production-level software engineering practices:
+---
 
-* Decoupling UI and visual presentation from underlying game logic using C# events and interfaces.
-* Implementing robust design patterns (Singleton, State Machines, ScriptableObjects).
-* Utilizing Unity's New Input System for flexible control handling and key rebinding.
+## Gameplay Overview & Features
 
-### Storyline & Concept
+- **Order-Driven Kitchen Loop:** Incoming customer orders spawn dynamically in `DeliveryManager` (up to 4 active orders, 10 orders per round). Orders must be assembled and delivered before their individual timers run out.
+- **6 Deliverable Recipes:**
+  - **Burger** — Cooked Meat Patty + Bread
+  - **CheeseBurger** — Cooked Meat Patty + Bread + Sliced Cheese
+  - **MEGABurger** — Cooked Meat Patty + Bread + Sliced Cheese + Sliced Cabbage + Sliced Tomato
+  - **Salad** — Sliced Cabbage + Sliced Tomato
+  - **French Fries** — Potato (Cut → Fry)
+  - **Pizza** — Raw Pizza (Bake on Stove → Cut into Pizza Slice)
+- **Interactive Kitchen Workstations:** Ingredient containers (`ContainerCounter`), preparation counters (`ClearCounter`), slicing stations (`CuttingCounter`), stoves with cook/burn states (`StoveCounter`), plate dispenser (`PlatesCounter`), trash bin (`TrashCounter`), and serving counter (`DeliveryCounter`).
+- **In-Hand & Counter Burger Stacking:** `BurgerStack` lets players stack burger ingredients directly onto bread on counters or in hand before transferring onto a plate.
+- **Local Co-op & Randomized Duck Skins:** `PlayerSpawner` spawns joining players at configured spawn points with randomized duck character visuals (`PlayerGreen`, `PlayerBlue`, `PlayerYellow`, `PlayerRed`, etc.).
+- **Customizable Controls & Audio:** Built on Unity's **New Input System** (`InputSystem_Actions`), supporting runtime rebinding for both keyboard and gamepad (`GameInput` & `OptionsUI`) plus sound effects and music volume controls.
+- **Decoupled Event Architecture:** Game logic communicates with visuals, audio (`SoundManger`), and UI via C# events, `IKitchenObjectParrent`, `IHasProgress`, and `ScriptableObject` recipe definitions.
 
-You play as an ambitious chef rising through the ranks of the culinary world. Your goal is to work your way through a series of increasingly demanding kitchens, each presenting unique layout challenges, tighter time limits, higher target scores, and more complex menu recipes.
+---
 
-* Level Progression: Each level represents a new culinary challenge or restaurant venue. To clear a level and unlock the next stage, the player must meet or exceed a target score within the time limit by successfully fulfilling customer orders.
+## Controls
 
-* Core Gameplay Loop: In every level, you must take incoming orders from the order queue, retrieve raw ingredients, process them at cooking and cutting workstations (e.g., slicing vegetables, frying meat to the correct cooked state), assemble completed meals onto plates, and deliver them to the service counter before time expires.
+| Action | Keyboard (Default) | Gamepad (Default) |
+| :--- | :--- | :--- |
+| **Move** | `W A S D` / Arrow Keys | Left Stick |
+| **Interact** (Pick Up / Place / Serve) | `E` | South Button (`A` / Cross) |
+| **Interact Alternate** (Cut / Slice) | `F` | West Button (`X` / Square) |
+| **Stack** (Combine Ingredients / Plate) | `Space` | North Button (`Y` / Triangle) |
+| **Pause** | `Esc` | Start |
 
-* Failing & Retrying: If you fail to reach the level's target score before the timer runs out, you must retry the level; clearing the target unlocks the next level with new recipes and faster-paced mechanics.
+> All bindings can be customized in-game from the **Options** menu.
 
-### Class Diagram Overview
+---
+
+## Menu & Recipes
+
+| Recipe | Ingredients / Preparation | Order Timer |
+| :--- | :--- | :--- |
+| **Burger** | Bread + Meat Patty (Cook on Stove) | 15s |
+| **CheeseBurger** | Bread + Meat Patty (Cook) + Cheese (Cut) | 20s |
+| **MEGABurger** | Bread + Meat Patty (Cook) + Cheese (Cut) + Cabbage (Cut) + Tomato (Cut) | 30s |
+| **Salad** | Cabbage (Cut) + Tomato (Cut) | 15s |
+| **French Fries** | Potato → Cut (`FrenchFriesRaw`) → Fry on Stove (`FrenchFriesCooked`) | 10s |
+| **Pizza** | Raw Pizza → Bake on Stove (`Pizza`) → Cut (`PizzaSlice`) | 12s |
+
+---
+
+## Architecture Overview
 
 ```mermaid
 classDiagram
+    class KitchenGameManager {
+        +WaitingToStart / CountdownToStart / GamePlaying / GameOver
+        +TogglePauseGame()
+        +EndGame()
+    }
+
+    class DeliveryManager {
+        -RecipeListSO recipeListSO
+        -List~WaitingRecipe~ waitingRecipeList
+        +DeliverRecipe(PlateKitchenObject)
+    }
+
     class Player {
-        +holdingItem
-        +move()
-        +pickUp()
-        +drop()
-        +interact()
-    }
-    class Item {
-        +name
-    }
-    class Ingredient {
-        +state
-    }
-    class IngredientState {
-        <<enumeration>>
-        raw
-        chopped
-        cooked
-        burnt
-    }
-    class Plate {
-        +ingredients
-        +addIngredient()
-    }
-    class Station {
-        +interact(player)
-    }
-    class Counter {
-        +currentItem
-    }
-    class IngredientBox {
-        +ingredientType
-    }
-    class PlateDispenser {
-        +givePlate()
-    }
-    class WorkStation {
-        +currentItem
-        +progress
-        +isDone
-        +isBurning
-        +startWork()
-        +update()
-    }
-    class CuttingBoard {
-        +cuttingProgress
-        +cuttingProgressMax
-        +cut()
-        +testCuttingProgress()
-    }
-    class Stove {
-        +cookingTimer
-        +burningTimer
-        +currentState
-        +startCooking()
-        +updateCookingTimer()
-    }
-    class ServeStation {
-        +deliveryManager
-        +deliverPlate(plate)
-    }
-    class Trash {
-        +interact(player)
-    }
-    class GameManager {
-        +score
-        +timer
-        +createOrder()
-        +checkOrder()
-    }
-    class Level {
-        +levelNumber
-        +targetScore
-        +timeLimit
-        +availableRecipes
-        +isUnlocked
-    }
-    class LevelManager {
-        +currentLevelIndex
-        +levelsList
-        +loadLevel(levelIndex)
-        +completeLevel()
-        +loadNextLevel()
-        +checkLevelCompletion()
-    }
-    class Order {
-        +timeLeft
-    }
-    class Recipe {
-        +name
-    }
-    class RecipeIngredient {
-        +name
-        +requiredState
-    }
-    class OrderBoard {
-        +showOrders()
+        +HandleMovement()
+        +HandleInteractions()
+        +GetKitchenObjectFollowTranform()
     }
 
-    Player "1" --> "0..1" Item : holds
-    Item <|-- Ingredient
-    Item <|-- Plate
-    Ingredient --> IngredientState
-    Plate o-- Ingredient
+    class BaseCounter {
+        <<abstract>>
+        +Interact(Player)
+        +InteractAlternate(Player)
+        +InteractStack(Player)
+    }
 
-    Station <|-- Counter
-    Station <|-- IngredientBox
-    Station <|-- PlateDispenser
-    Station <|-- WorkStation
-    Station <|-- ServeStation
-    Station <|-- Trash
-    WorkStation <|-- CuttingBoard
-    WorkStation <|-- Stove
+    class KitchenObject {
+        -KitchenObjectSO kitchenObjectSO
+        +SetKitchenObjectParrent(IKitchenObjectParrent)
+        +SpawnKitchenObject(KitchenObjectSO, IKitchenObjectParrent)
+    }
 
-    Counter --> Item : keeps
-    WorkStation --> Ingredient : works on
-    IngredientBox ..> Ingredient : creates
-    PlateDispenser ..> Plate : creates
+    class PlateKitchenObject {
+        -List~KitchenObjectSO~ validKitchenObjectSOList
+        +TryAddIngredient(KitchenObjectSO)
+    }
 
-    ServeStation --> GameManager : sends plate
-    GameManager o-- Order
-    GameManager --> LevelManager : reports progress
-    LevelManager o-- Level : manages
-    Level --> Recipe : contains available
-    Order --> Recipe
-    Recipe *-- RecipeIngredient
-    OrderBoard --> GameManager : reads orders
+    class BurgerStack {
+        +TryAddIngredient(KitchenObjectSO)
+        +TryTransferToPlate(PlateKitchenObject)
+    }
+
+    KitchenGameManager --> DeliveryManager : controls round state
+    Player --> BaseCounter : interacts with
+    BaseCounter <|-- ClearCounter
+    BaseCounter <|-- ContainerCounter
+    BaseCounter <|-- CuttingCounter
+    BaseCounter <|-- StoveCounter
+    BaseCounter <|-- PlatesCounter
+    BaseCounter <|-- DeliveryCounter
+    BaseCounter <|-- TrashCounter
+    DeliveryCounter --> DeliveryManager : validates delivery
+    KitchenObject <|-- PlateKitchenObject
+    KitchenObject --> BurgerStack : optional stack component
 ```
 
-### Flowchart Diagram
+---
 
-```mermaid
-graph TD
-    %% Phase 1: Foundation
-    subgraph Phase1 [1 Foundation]
-        F1[Project and assets] --> F2[Player movement]
-        F2 --> F3[Animation, camera]
-        F3 --> F4[New input system]
-        F4 --> F5[Collision detection]
-    end
+## Repository Structure
 
-    %% Phase 2: Kitchen gameplay
-    subgraph Phase2 [2 Kitchen gameplay]
-        K1[Clear counter] --> K2[Kitchen objects]
-        K2 --> K3[Container, cutting]
-        K3 --> K4[Stove, trash]
-        K4 --> K5[Plates, plate UI]
-    end
-
-    %% Phase 3: Game flow
-    subgraph Phase3 [3 Game flow]
-        G1[Delivery and orders] --> G2[Sound and music]
-        G2 --> G3[Start, game over]
-        G3 --> G4[Menus and options]
-        G4 --> G5[Polish and ship]
-    end
-
-    %% Connections between phases
-    F5 ==> K1
-    K5 ==> G1
+```text
+midonha-v2/
+├── README.md
+└── cooking_duck/                      # Unity project root (Unity 6000.3.8f1)
+    ├── Assets/
+    │   ├── Scenes/                    # MainMenuScene, LoadingScene, GameScene
+    │   ├── Scripts/                   # Gameplay, Counters, ScriptableObjects, UI
+    │   ├── Prafabs/                   # Counters, KitchenObjects, Player, CharactersMainMenu
+    │   ├── scriptAbleObject/          # KitchenObjectSO, RecipeSO, Cutting/Frying/BurningSO
+    │   ├── _Assets/                   # Meshes, Materials, Textures, Audio, PrefabsVisuals
+    │   ├── Shaders/                   # Custom shaders
+    │   ├── Settings/                  # URP & renderer settings
+    │   ├── InputSystem_Actions.inputactions
+    │   └── Ultimate_Food_Pack/        # Food 3D models and prefabs
+    ├── Packages/                      # Unity package manifest & lockfile
+    └── ProjectSettings/               # Build scenes, player, graphics & input settings
 ```
 
-### GAME DEMO (Cooking Duck)
+---
 
-This is Demo of our game [Video Link](https://youtu.be/j_Kn7g92vKs)
+## Getting Started (Running from Source)
+
+1. Install **Unity Hub** and **Unity Editor `6000.3.8f1`** (Unity 6) with the Universal Render Pipeline (URP).
+2. Clone the repository:
+   ```bash
+   git clone https://github.com/so-dawg/midonha-v2.git
+   cd midonha-v2
+   ```
+3. Open **Unity Hub** → **Add** → select the `cooking_duck/` folder.
+4. Open `Assets/Scenes/MainMenuScene.unity` and press **Play** (build scene order: `MainMenuScene` → `LoadingScene` → `GameScene`).
+5. To export a standalone executable, go to **File → Build Profiles → Build** and select your target platform.
+
+---
+
+## Team Contributors
+
+- **lazysal5489**
+- **so-dawg**
+- **NUTTSOTEATIREACHH**
+- **sokhamuny**
+- **HENG368**
