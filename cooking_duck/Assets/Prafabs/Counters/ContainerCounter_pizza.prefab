@@ -59,7 +59,7 @@ PrefabInstance:
     - target: {fileID: 6412708347279967836, guid: 7dc520cfd4742000c826ac6c5cd52324, type: 3}
       propertyPath: kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: 4a8f1c2e9d3b47a0b5e6f12345678903, type: 2}
+      objectReference: {fileID: 11400000, guid: 4a8f1c2e9d3b47a0b5e6f12345678906, type: 2}
     - target: {fileID: 9037802115210261958, guid: 7dc520cfd4742000c826ac6c5cd52324, type: 3}
       propertyPath: m_Sprite
       value: 
